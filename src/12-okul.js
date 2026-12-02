@@ -1,6 +1,7 @@
   /* ===================== OKUL: ZAMAN ÇİZELGESİ VE DERS PROGRAMI =====================
      Kaynak: Şehit Yarbay Raif Necdet Hoşgör İmam Hatip Ortaokulu
-     "Günlük Zaman Çizelgesi" ve aSc ders programı çıktıları (13.09.2026).
+     "Günlük Zaman Çizelgesi" ve aSc ders programı çıktıları (13.09.2026;
+     ders programı 28.11.2026 çıktısıyla yenilendi — saatler yine ZAMAN'dan).
 
      GÜNCELLEME: Okul saatleri ya da program değişirse yalnızca bu dosyayı
      düzenle, sonra `bash build.sh && git push`. Başka yere dokunma. */
@@ -42,34 +43,34 @@
   };
 
   var PROGRAM = {
-    g6: { sinif:"6A", ogretmen:"", gunler:{
-      1:[["MÜZİK","Bahattin"],["FEN BİLİMLERİ","Fatma Oturan"],["BEDEN EĞİTİMİ","Gonca Meriç"],
-         ["BİLİŞİM TEKNOLOJİLERİ","Aylin Doğan"],["MATEMATİK","Sümeyye Özdemir"],["MATEMATİK","Sümeyye Özdemir"],
-         ["İNGİLİZCE","Aydın Başeğmez"],["PEYGAMBERİMİZİN HAYATI","Ömer Aydın"]],
-      2:[["TÜRKÇE","Olcay Ceylan"],["TÜRKÇE","Olcay Ceylan"],["KURAN-I KERİM","Müşerref"],
-         ["SOSYAL BİLGİLER","Emine Güler"],["SOSYAL BİLGİLER","Emine Güler"],["GÖRSEL SANATLAR","Yasin"],
-         ["DİN KÜLTÜRÜ","Ömer Aydın"]],
-      3:[["TÜRKÇE","Olcay Ceylan"],["TÜRKÇE","Olcay Ceylan"],["FEN BİLİMLERİ","Fatma Oturan"],
-         ["SOSYAL BİLGİLER","Emine Güler"],["MATEMATİK","Sümeyye Özdemir"],["KURAN-I KERİM","Müşerref"],
+    g6: { sinif:"6A", ogretmen:"Sümeyye Özdemir", gunler:{
+      1:[["MATEMATİK","Sümeyye Özdemir"],["MATEMATİK","Sümeyye Özdemir"],["BEDEN EĞİTİMİ","Gonca Meriç"],
+         ["PEYGAMBERİMİZİN HAYATI","Ömer Aydın"],["MÜZİK","Ebru Akbulut A."],["FEN BİLİMLERİ","Fatma Oturan"],
+         ["İNGİLİZCE","Aydın Başeğmez"],["İNGİLİZCE","Aydın Başeğmez"]],
+      2:[["MATEMATİK","Sümeyye Özdemir"],["MATEMATİK","Sümeyye Özdemir"],["KURAN-I KERİM","Müşerref"],
+         ["SOSYAL BİLGİLER","Emine Güler"],["SOSYAL BİLGİLER","Emine Güler"],["DİN KÜLTÜRÜ","Ömer Aydın"],
          ["PEYGAMBERİMİZİN HAYATI","Ömer Aydın"]],
-      4:[["İNGİLİZCE","Aydın Başeğmez"],["İNGİLİZCE","Aydın Başeğmez"],["MATEMATİK","Sümeyye Özdemir"],
-         ["MATEMATİK","Sümeyye Özdemir"],["SEÇ. OYUN VE OYUN ETKİNLİKLERİ","Selma Koç"],
-         ["DİN KÜLTÜRÜ","Ömer Aydın"],["FEN BİLİMLERİ","Fatma Oturan"]],
-      5:[["TÜRKÇE","Olcay Ceylan"],["TÜRKÇE","Olcay Ceylan"],["TEMEL DİNİ BİLGİLER","Müşerref"],
-         ["ARAPÇA","Ömer Gelmez"],["ARAPÇA","Ömer Gelmez"],["REHBERLİK VE YÖNLENDİRME","Aylin Doğan"],
+      3:[["TÜRKÇE","Olcay Ceylan"],["TÜRKÇE","Olcay Ceylan"],["REHBERLİK VE YÖNLENDİRME","Aylin Doğan"],
+         ["FEN BİLİMLERİ","Fatma Oturan"],["MATEMATİK","Sümeyye Özdemir"],["BİLİŞİM TEKNOLOJİLERİ","Aylin Doğan"],
+         ["KURAN-I KERİM","Müşerref"]],
+      4:[["DİN KÜLTÜRÜ","Ömer Aydın"],["GÖRSEL SANATLAR","Yasin"],["TEMEL DİNİ BİLGİLER","Müşerref"],
+         ["TÜRKÇE","Olcay Ceylan"],["TÜRKÇE","Olcay Ceylan"],["SEÇ. OYUN VE OYUN ETKİNLİKLERİ","Selma Koç"],
+         ["FEN BİLİMLERİ","Fatma Oturan"]],
+      5:[["TÜRKÇE","Olcay Ceylan"],["TÜRKÇE","Olcay Ceylan"],["ARAPÇA","Ömer Gelmez"],
+         ["ARAPÇA","Ömer Gelmez"],["SOSYAL BİLGİLER","Emine Güler"],["İNGİLİZCE","Aydın Başeğmez"],
          ["FEN BİLİMLERİ","Fatma Oturan"]]
     }},
-    g7: { sinif:"7B", ogretmen:"Bengül Ulus", gunler:{
-      1:[["MATEMATİK","Hülya Yar"],["MÜZİK","Bahattin"],["FEN BİLİMLERİ","Şule Yüksel Bal"],
+    g7: { sinif:"7B", ogretmen:"Mehmet Kamış", gunler:{
+      1:[["MATEMATİK","Hülya Yar"],["SOSYAL BİLGİLER","Bengül Ulus"],["FEN BİLİMLERİ","Şule Yüksel Bal"],
          ["BEDEN EĞİTİMİ","Gonca Meriç"],["KURAN-I KERİM","İrfan Kuru"],["KURAN-I KERİM","İrfan Kuru"],
          ["TÜRKÇE","Gülay Çayır"],["TÜRKÇE","Gülay Çayır"]],
       2:[["SOSYAL BİLGİLER","Bengül Ulus"],["DİN KÜLTÜRÜ","Şeyma Şahin"],["FEN BİLİMLERİ","Şule Yüksel Bal"],
          ["ARAPÇA","Ömer Gelmez"],["ARAPÇA","Ömer Gelmez"],["TÜRKÇE","Gülay Çayır"],["TÜRKÇE","Gülay Çayır"]],
-      3:[["GÖRSEL SANATLAR","Yasin"],["SOSYAL BİLGİLER","Bengül Ulus"],["SOSYAL BİLGİLER","Bengül Ulus"],
-         ["TEKNOLOJİ TASARIM","Selma Koç"],["MATEMATİK","Hülya Yar"],["MATEMATİK","Hülya Yar"],
-         ["PEYGAMBERİMİZİN HAYATI","İrfan Kuru"]],
+      3:[["PEYGAMBERİMİZİN HAYATI","İrfan Kuru"],["MÜZİK","Ebru Akbulut A."],["MATEMATİK","Hülya Yar"],
+         ["SEÇ. YAPAY ZEKÂ UYGULAMALARI","Aylin Doğan"],["SOSYAL BİLGİLER","Bengül Ulus"],["MATEMATİK","Hülya Yar"],
+         ["GÖRSEL SANATLAR","Yasin"]],
       4:[["FEN BİLİMLERİ","Şule Yüksel Bal"],["TEMEL DİNİ BİLGİLER","Ömer Aydın"],
-         ["SEÇ. YAPAY ZEKÂ UYGULAMALARI","Aylin Doğan"],["TÜRKÇE","Gülay Çayır"],
+         ["TEKNOLOJİ TASARIM","Selma Koç"],["TÜRKÇE","Gülay Çayır"],
          ["PEYGAMBERİMİZİN HAYATI","İrfan Kuru"],["İNGİLİZCE","Birsen Yıldız"],["İNGİLİZCE","Birsen Yıldız"]],
       5:[["REHBERLİK VE YÖNLENDİRME","Bengül Ulus"],["MATEMATİK","Hülya Yar"],["MATEMATİK","Hülya Yar"],
          ["FEN BİLİMLERİ","Şule Yüksel Bal"],["DİN KÜLTÜRÜ","Şeyma Şahin"],["İNGİLİZCE","Birsen Yıldız"],
