@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f6f5c">
+<title>Günlük Okumalarım</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ee; --kart: #ffffff; --metin: #1c1f1e; --soluk: #5e6662; --cizgi: #e3ded3;
+    --vurgu: #1f6f5c; --vurgu-yazi: #ffffff; --vurgu-acik: #e5f1ec; --altin: #8f7128;
+    --arap-bg: #fbfaf5; --arap-cerceve: #cdbf93; --bos: #d9d4c8; --olcek: 1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121514; --kart: #1b1f1e; --metin: #eceeed; --soluk: #a2aaa6; --cizgi: #2c3230;
+      --vurgu: #58c09f; --vurgu-yazi: #0d1f19; --vurgu-acik: #1d3830; --altin: #d4b46a;
+      --arap-bg: #181c1b; --arap-cerceve: #6b5d33; --bos: #39403d;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--metin);
+    font: calc(17px * var(--olcek))/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .sayfa { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+  h1 { font-size: 1.45em; line-height: 1.2; margin: 0; }
+  .tarih { color: var(--soluk); font-size: .9em; margin-top: 2px; }
+  .yazi-boyu { display: flex; gap: 6px; flex: none; }
+  .yazi-boyu button {
+    width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--cizgi);
+    background: var(--kart); color: var(--metin); font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .ozet {
+    background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
+  }
+  .ozet-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ozet-ust b { font-size: 1.05em; }
+  .ilerleme { height: 8px; border-radius: 99px; background: var(--bos); overflow: hidden; margin: 8px 0 10px; }
+  .ilerleme span { display: block; height: 100%; background: var(--vurgu); width: 0; transition: width .3s; }
+  .cipler { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px;
+    border: 1px solid var(--cizgi); background: var(--bg); color: var(--metin); text-decoration: none; font-size: .88em;
+  }
+  .cip.tamam { background: var(--vurgu-acik); border-color: var(--vurgu); }
+  .kart {
+    background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; margin-bottom: 16px; overflow: hidden;
+    scroll-margin-top: 12px;
+  }
+  .kart-bas {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px;
+    cursor: pointer; user-select: none;
+  }
+  .kart-bas h2 { font-size: 1.15em; margin: 0; line-height: 1.3; }
+  .durum { font-size: .8em; padding: 3px 10px; border-radius: 99px; white-space: nowrap; border: 1px solid var(--cizgi); color: var(--soluk); }
+  .durum.tamam { background: var(--vurgu); border-color: var(--vurgu); color: var(--vurgu-yazi); }
+  .ok { color: var(--soluk); font-size: .9em; transition: transform .2s; }
+  .kart.kapali .ok { transform: rotate(-90deg); }
+  .kart.kapali .govde { display: none; }
+  .govde { padding: 0 16px 16px; }
+  .giris { color: var(--soluk); margin: 0 0 10px; }
+  .arapca {
+    font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif;
+    font-size: calc(1.75em); line-height: 2.15; text-align: center; direction: rtl;
+    background: var(--arap-bg); border: 2px solid var(--arap-cerceve); border-radius: 12px; padding: 12px 14px; margin: 0 0 14px;
+    word-spacing: .05em;
+  }
+  .bolum { margin: 0 0 12px; }
+  .etiket { display: block; font-size: .74em; letter-spacing: .06em; text-transform: uppercase; color: var(--altin); font-weight: 700; margin-bottom: 2px; }
+  .okunus { font-weight: 600; }
+  .anlam { }
+  .kaynak { color: var(--soluk); font-size: .85em; margin: -4px 0 12px; }
+  .takip { border-top: 1px dashed var(--cizgi); padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .okudum {
+    flex: 1 1 180px; min-height: 52px; border: none; border-radius: 12px; background: var(--vurgu); color: var(--vurgu-yazi);
+    font-size: 1em; font-weight: 700; cursor: pointer;
+  }
+  .okudum:active { transform: scale(.98); }
+  .sayac { font-size: .92em; }
+  .geri { background: none; border: none; color: var(--soluk); text-decoration: underline; font-size: .85em; cursor: pointer; padding: 4px; }
+  .gunler { display: flex; gap: 6px; align-items: flex-end; width: 100%; }
+  .gun { flex: 1; text-align: center; font-size: .7em; color: var(--soluk); }
+  .gun i { display: block; height: 10px; border-radius: 4px; background: var(--bos); margin-bottom: 3px; }
+  .gun.dolu i { background: var(--vurgu); }
+  .gun.bugun { color: var(--metin); font-weight: 700; }
+  .seri { font-size: .88em; color: var(--soluk); width: 100%; }
+  footer { color: var(--soluk); font-size: .8em; text-align: center; margin-top: 24px; }
+  @media (max-width: 420px) { .arapca { font-size: 1.6em; padding: 10px; } }
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <header>
+    <div>
+      <h1>Günlük Okumalarım</h1>
+      <div class="tarih" id="tarih"></div>
+    </div>
+    <div class="yazi-boyu" aria-label="Yazı boyutu">
+      <button type="button" id="kucult" aria-label="Yazıyı küçült">A−</button>
+      <button type="button" id="buyut" aria-label="Yazıyı büyüt">A+</button>
+    </div>
+  </header>
+
+  <section class="ozet">
+    <div class="ozet-ust"><b id="ozetYazi">Bugün</b><span id="ozetSayi" class="tarih"></span></div>
+    <div class="ilerleme"><span id="ilerleme"></span></div>
+    <nav class="cipler" id="cipler"></nav>
+  </section>
+
+  <main id="liste"></main>
+
+  <footer>İşaretler bu cihazda saklanır. Yeni yazı eklemek için resmini ya da metnini göndermen yeterli.</footer>
+</div>
+
+<script>
+/* ============ OKUMALAR ============
+   Yeni yazı eklemek için diziye bir nesne ekle:
+   { id: "benzersiz-ad", ad: "Başlık", giris: "", arapca: "…", okunus: "…", anlam: "…", kaynak: "", hedef: 1 }
+   hedef: günde kaç kez okununca "tamam" sayılacağı. */
+var OKUMALAR = [
+  {
+    id: "salavat-fatih",
+    ad: "Salavat-ı Fatih Duası",
+    giris: "",
+    arapca: "اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ ❁ الْفَاتِحِ لِمَا أُغْلِقَ ❁ وَالْخَاتِمِ لِمَا سَبَقَ ❁ نَاصِرِ الْحَقِّ بِالْحَقِّ ❁ وَالْهَادِي إِلَى صِرَاطِكَ الْمُسْتَقِيمِ ❁ وَعَلَى آلِهِ حَقَّ قَدْرِهِ وَمِقْدَارِهِ الْعَظِيمِ ❁",
+    okunus: "Allahümme salli alâ seyyidinâ Muhammedin, el-Fâtihi limâ uğlika, ve’l-hâtimi limâ sebeka, nâsıri’l-hakkı bi’l-hakkı, ve’l-hâdî ilâ sırâtike’l-müstekîmi, ve alâ âlihî hakka kadrihî ve mikdârihî’l-azîm.",
+    anlam: "Allah’ım! Efendimiz Muhammed’e salât eyle. O, kapalı olanı açan, kendisinden önce gelenlerin sonuncusu, hakkı hak ile destekleyen ve Senin dosdoğru yoluna hidayet edendir. Salât, O’nun âline de, yüce makamına ve büyük derecesine lâyık olacak şekilde olsun.",
+    kaynak: "",
+    hedef: 1
+  },
+  {
+    id: "nur-duasi",
+    ad: "Nur Duası",
+    giris: "Nebî -sallâllâhu aleyhi ve sellem- Efendimiz şöyle dua etmişlerdir:",
+    arapca: "اَللّٰهُمَّ اجْعَلْ فِى قَلْبِى نُورًا وَفِى بَصَرِى نُورًا وَفِى سَمْعِى نُورًا وَعَنْ يَمِينِى نُورًا وَعَنْ يَسَارِى نُورًا وَفَوْقِى نُورًا وَتَحْتِى نُورًا وَاَمَامِى نُورًا وَخَلْفِى نُورًا وَاجْعَلْ لِى نُورًا",
+    okunus: "Allâhümmec’al fî kalbî nûrâ ve fî basarî nûrâ, ve fî sem’î nûrâ ve ‘an yemînî nûrâ ve ‘an yesârî nûrâ ve fevkî nûrâ ve tahtî nûrâ ve emâmî nûrâ ve halfî nûrâ, vec’allî nûrâ.",
+    anlam: "Allah’ım! Kalbime büyük bir nûr ver; gözüme bir nûr, kulağıma bir nûr ver; sağıma bir nûr, soluma bir nûr ver; üstüme bir nûr, altıma bir nûr ver; önüme bir nûr, arkama bir nûr ver; bana büyük bir nûr ihsân eyle!",
+    kaynak: "Buhârî, Deavât, 9; Müslim, Müsâfirîn, 181",
+    hedef: 1
+  }
+];
+
+/* ============ KAYIT (yalnız bu cihaz) ============ */
+var ANAHTAR = "gunluk-okumalar.v1";
+var kayit = { gunler: {}, olcek: 1, kapali: {} };
+try { var k = JSON.parse(localStorage.getItem(ANAHTAR) || "null"); if (k && typeof k === "object") kayit = Object.assign(kayit, k); } catch (e) {}
+function sakla(){ try { localStorage.setItem(ANAHTAR, JSON.stringify(kayit)); } catch (e) {} }
+
+function gunAnahtari(d){ var a = d.getFullYear(), m = d.getMonth() + 1, g = d.getDate(); return a + "-" + (m < 10 ? "0" : "") + m + "-" + (g < 10 ? "0" : "") + g; }
+function gunOnce(d, n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - n); return x; }
+function sayi(gun, id){ var g = kayit.gunler[gun]; return (g && g[id]) || 0; }
+function tamamMi(gun, o){ return sayi(gun, o.id) >= (o.hedef || 1); }
+function seri(o){
+  var bugun = new Date(), n = 0, i = tamamMi(gunAnahtari(bugun), o) ? 0 : 1;
+  while (i < 4000 && tamamMi(gunAnahtari(gunOnce(bugun, i)), o)) { n++; i++; }
+  return n;
+}
+function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+var GUNLER = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+var KISA = ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"];
+var AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+var cizilenGun = "";
+
+function ciz(){
+  var simdi = new Date(), bugun = gunAnahtari(simdi);
+  cizilenGun = bugun;
+  document.documentElement.style.setProperty("--olcek", kayit.olcek || 1);
+  document.getElementById("tarih").textContent = simdi.getDate() + " " + AYLAR[simdi.getMonth()] + " " + simdi.getFullYear() + ", " + GUNLER[simdi.getDay()];
+
+  var biten = OKUMALAR.filter(function(o){ return tamamMi(bugun, o); }).length;
+  document.getElementById("ozetYazi").textContent = biten === OKUMALAR.length ? "Bugünkü okumalar tamam" : "Bugün okunacaklar";
+  document.getElementById("ozetSayi").textContent = biten + " / " + OKUMALAR.length;
+  document.getElementById("ilerleme").style.width = (OKUMALAR.length ? 100 * biten / OKUMALAR.length : 0) + "%";
+  document.getElementById("cipler").innerHTML = OKUMALAR.map(function(o){
+    var t = tamamMi(bugun, o);
+    return '<a class="cip' + (t ? " tamam" : "") + '" href="#' + o.id + '">' + (t ? "✓ " : "") + esc(o.ad) + "</a>";
+  }).join("");
+
+  document.getElementById("liste").innerHTML = OKUMALAR.map(function(o){
+    var n = sayi(bugun, o.id), t = n >= (o.hedef || 1), s = seri(o);
+    var gunler = "";
+    for (var i = 6; i >= 0; i--) {
+      var d = gunOnce(simdi, i), ga = gunAnahtari(d);
+      gunler += '<div class="gun' + (tamamMi(ga, o) ? " dolu" : "") + (i === 0 ? " bugun" : "") + '"><i></i>' + KISA[d.getDay()] + "</div>";
+    }
+    return '<article class="kart' + (kayit.kapali[o.id] ? " kapali" : "") + '" id="' + o.id + '">'
+      + '<div class="kart-bas" data-katla="' + o.id + '"><h2>' + esc(o.ad) + '</h2>'
+      + '<span style="display:flex;align-items:center;gap:8px"><span class="durum' + (t ? " tamam" : "") + '">' + (t ? "✓ Okundu" : "Okunmadı") + '</span><span class="ok">▾</span></span></div>'
+      + '<div class="govde">'
+      + (o.giris ? '<p class="giris">' + esc(o.giris) + "</p>" : "")
+      + '<div class="arapca" lang="ar" dir="rtl">' + esc(o.arapca) + "</div>"
+      + (o.okunus ? '<div class="bolum"><span class="etiket">Okunuşu</span><div class="okunus">' + esc(o.okunus) + "</div></div>" : "")
+      + (o.anlam ? '<div class="bolum"><span class="etiket">Anlamı</span><div class="anlam">' + esc(o.anlam) + "</div></div>" : "")
+      + (o.kaynak ? '<p class="kaynak">(' + esc(o.kaynak) + ")</p>" : "")
+      + '<div class="takip">'
+      + '<button type="button" class="okudum" data-okudum="' + o.id + '">' + (n ? "Bir kez daha okudum" : "Okudum ✓") + "</button>"
+      + '<span class="sayac">Bugün <b>' + n + "</b> kez" + ((o.hedef || 1) > 1 ? " / hedef " + o.hedef : "") + "</span>"
+      + (n ? '<button type="button" class="geri" data-geri="' + o.id + '">geri al</button>' : "")
+      + '<div class="seri">' + (s ? s + " gündür aralıksız okunuyor" : "Seri henüz başlamadı") + "</div>"
+      + '<div class="gunler" aria-label="Son 7 gün">' + gunler + "</div>"
+      + "</div></div></article>";
+  }).join("");
+}
+
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-okudum],[data-geri],[data-katla]");
+  if (!b) return;
+  var bugun = gunAnahtari(new Date());
+  if (b.dataset.okudum) {
+    var id = b.dataset.okudum; kayit.gunler[bugun] = kayit.gunler[bugun] || {};
+    kayit.gunler[bugun][id] = (kayit.gunler[bugun][id] || 0) + 1;
+  } else if (b.dataset.geri) {
+    var g = kayit.gunler[bugun];
+    if (g && g[b.dataset.geri]) { g[b.dataset.geri]--; if (!g[b.dataset.geri]) delete g[b.dataset.geri]; }
+  } else if (b.dataset.katla) {
+    var kid = b.dataset.katla; kayit.kapali[kid] = !kayit.kapali[kid];
+  }
+  sakla(); ciz();
+});
+document.getElementById("buyut").addEventListener("click", function(){ kayit.olcek = Math.min(1.6, Math.round(((kayit.olcek || 1) + 0.1) * 10) / 10); sakla(); ciz(); });
+document.getElementById("kucult").addEventListener("click", function(){ kayit.olcek = Math.max(0.8, Math.round(((kayit.olcek || 1) - 0.1) * 10) / 10); sakla(); ciz(); });
+/* gece yarısı geçtiyse ya da sayfaya geri dönüldüyse yeni günü göster */
+document.addEventListener("visibilitychange", function(){ if (!document.hidden && gunAnahtari(new Date()) !== cizilenGun) ciz(); });
+setInterval(function(){ if (gunAnahtari(new Date()) !== cizilenGun) ciz(); }, 60000);
+ciz();
+</script>
+</body>
+</html>
