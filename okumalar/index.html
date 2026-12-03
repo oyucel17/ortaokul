@@ -94,6 +94,15 @@
   }
   .okudum:active { transform: scale(.98); }
   .sayac { font-size: .92em; }
+  .elle { display: inline-flex; gap: 6px; align-items: center; }
+  .elle input {
+    width: 88px; height: 42px; border-radius: 10px; border: 1px solid var(--cizgi); background: var(--bg);
+    color: var(--metin); font-size: 1em; padding: 0 10px;
+  }
+  .ekle {
+    height: 42px; border-radius: 10px; border: 1.5px solid var(--vurgu); background: transparent; color: var(--vurgu);
+    font-size: .95em; font-weight: 700; padding: 0 14px; cursor: pointer;
+  }
   .geri { background: none; border: none; color: var(--soluk); text-decoration: underline; font-size: .85em; cursor: pointer; padding: 4px; }
   .gunler { display: flex; gap: 6px; align-items: flex-end; width: 100%; }
   .gun { flex: 1; text-align: center; font-size: .7em; color: var(--soluk); }
@@ -210,9 +219,29 @@ var OKUMALAR = [
 
 /* ============ KAYIT (yalnız bu cihaz) ============ */
 var ANAHTAR = "gunluk-okumalar.v1";
-var kayit = { gunler: {}, olcek: 1, kapali: {} };
+var kayit = { gunler: {}, olcek: 1, kapali: {}, yigin: {} };
 try { var k = JSON.parse(localStorage.getItem(ANAHTAR) || "null"); if (k && typeof k === "object") kayit = Object.assign(kayit, k); } catch (e) {}
-function sakla(){ try { localStorage.setItem(ANAHTAR, JSON.stringify(kayit)); } catch (e) {} }
+if (!kayit.yigin || typeof kayit.yigin !== "object") kayit.yigin = {};
+function sakla(){
+  /* geri alma yığını yalnız bugün için tutulur */
+  var bugun = gunAnahtari(new Date());
+  Object.keys(kayit.yigin).forEach(function(k){ if (k.split("|")[0] !== bugun) delete kayit.yigin[k]; });
+  try { localStorage.setItem(ANAHTAR, JSON.stringify(kayit)); } catch (e) {}
+}
+function ekle(id, miktar){
+  var bugun = gunAnahtari(new Date());
+  kayit.gunler[bugun] = kayit.gunler[bugun] || {};
+  kayit.gunler[bugun][id] = (kayit.gunler[bugun][id] || 0) + miktar;
+  var y = kayit.yigin[bugun + "|" + id] = kayit.yigin[bugun + "|" + id] || [];
+  y.push(miktar); if (y.length > 50) y.shift();
+}
+function geriAl(id){
+  var bugun = gunAnahtari(new Date()), g = kayit.gunler[bugun];
+  if (!g || !g[id]) return;
+  var y = kayit.yigin[bugun + "|" + id] || [], m = y.length ? y.pop() : 1;
+  g[id] = Math.max(0, g[id] - m); if (!g[id]) delete g[id];
+}
+function sonEklenen(id){ var y = kayit.yigin[gunAnahtari(new Date()) + "|" + id]; return y && y.length ? y[y.length - 1] : 1; }
 
 function gunAnahtari(d){ var a = d.getFullYear(), m = d.getMonth() + 1, g = d.getDate(); return a + "-" + (m < 10 ? "0" : "") + m + "-" + (g < 10 ? "0" : "") + g; }
 function gunOnce(d, n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - n); return x; }
@@ -274,7 +303,9 @@ function ciz(){
       + '<div class="takip">'
       + '<button type="button" class="okudum" data-okudum="' + o.id + '">' + esc(o.buton || (n ? "Bir kez daha okudum" : "Okudum ✓")) + "</button>"
       + '<span class="sayac">Bugün <b>' + n + "</b> kez" + ((o.hedef || 1) > 1 ? " / hedef " + o.hedef : "") + "</span>"
-      + (n ? '<button type="button" class="geri" data-geri="' + o.id + '">geri al</button>' : "")
+      + '<span class="elle"><input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="100000" placeholder="Sayı" data-elle="' + o.id + '" aria-label="Okunan sayıyı yaz">'
+      + '<button type="button" class="ekle" data-ekle="' + o.id + '">Ekle</button></span>'
+      + (n ? '<button type="button" class="geri" data-geri="' + o.id + '">geri al (−' + sonEklenen(o.id) + ")</button>" : "")
       + '<div class="seri">' + (s ? s + " gündür aralıksız okunuyor" : "Seri henüz başlamadı") + "</div>"
       + '<div class="gunler" aria-label="Son 7 gün">' + gunler + "</div>"
       + "</div></div></article>";
@@ -284,20 +315,24 @@ function ciz(){
 var ekDurum = {};
 document.addEventListener("toggle", function(e){ var d = e.target; if (d && d.matches && d.matches("details.ek")) ekDurum[d.dataset.ek] = d.open; }, true);
 
+function elleEkle(id){
+  var inp = document.querySelector('input[data-elle="' + id + '"]');
+  var v = inp ? parseInt(String(inp.value).trim(), 10) : NaN;
+  if (!(v >= 1 && v <= 100000)) { if (inp) { inp.focus(); inp.select && inp.select(); } return false; }
+  ekle(id, v); return true;
+}
 document.addEventListener("click", function(e){
-  var b = e.target.closest("[data-okudum],[data-geri],[data-katla]");
+  var b = e.target.closest("[data-okudum],[data-geri],[data-katla],[data-ekle]");
   if (!b) return;
-  var bugun = gunAnahtari(new Date());
-  if (b.dataset.okudum) {
-    var id = b.dataset.okudum; kayit.gunler[bugun] = kayit.gunler[bugun] || {};
-    kayit.gunler[bugun][id] = (kayit.gunler[bugun][id] || 0) + 1;
-  } else if (b.dataset.geri) {
-    var g = kayit.gunler[bugun];
-    if (g && g[b.dataset.geri]) { g[b.dataset.geri]--; if (!g[b.dataset.geri]) delete g[b.dataset.geri]; }
-  } else if (b.dataset.katla) {
-    var kid = b.dataset.katla; kayit.kapali[kid] = !kayit.kapali[kid];
-  }
+  if (b.dataset.okudum) ekle(b.dataset.okudum, 1);
+  else if (b.dataset.geri) geriAl(b.dataset.geri);
+  else if (b.dataset.ekle) { if (!elleEkle(b.dataset.ekle)) return; }
+  else if (b.dataset.katla) { var kid = b.dataset.katla; kayit.kapali[kid] = !kayit.kapali[kid]; }
   sakla(); ciz();
+});
+document.addEventListener("keydown", function(e){
+  var inp = e.target;
+  if (e.key === "Enter" && inp && inp.dataset && inp.dataset.elle) { e.preventDefault(); if (elleEkle(inp.dataset.elle)) { sakla(); ciz(); } }
 });
 document.getElementById("buyut").addEventListener("click", function(){ kayit.olcek = Math.min(1.6, Math.round(((kayit.olcek || 1) + 0.1) * 10) / 10); sakla(); ciz(); });
 document.getElementById("kucult").addEventListener("click", function(){ kayit.olcek = Math.max(0.8, Math.round(((kayit.olcek || 1) - 0.1) * 10) / 10); sakla(); ciz(); });
