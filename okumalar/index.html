@@ -83,6 +83,7 @@
   .ek summary::after { content: "▾"; color: var(--soluk); transition: transform .2s; }
   .ek[open] summary::after { transform: rotate(180deg); }
   .ek-govde { padding: 0 12px 10px; }
+  .arapca.kucuk { font-size: 1.35em; line-height: 2; padding: 8px 10px; margin: 0 0 8px; border-width: 1px; }
   .ek-govde p { margin: 0 0 6px; }
   .ek-govde ul { margin: 0; padding-left: 18px; }
   .ek-govde li { margin: 6px 0; }
@@ -133,8 +134,10 @@
    Yeni yazı eklemek için diziye bir nesne ekle:
    { id: "benzersiz-ad", ad: "Başlık", giris: "", arapca: "…", okunus: "…", anlam: "…", kaynak: "", hedef: 1 }
    hedef: günde kaç kez okununca "tamam" sayılacağı.
-   ek (isteğe bağlı): kartın içinde kapalı duran açılır bölümler (fazilet vb.):
-   [{ baslik: "…", giris: "…", maddeler: [["Kalın başlık:", "metin"], …] }] */
+   buton (isteğe bağlı): sayaç düğmesinin yazısı (zikirler için, ör. "Estağfirullah (+1)").
+   ek (isteğe bağlı): kartın içinde açılır bölümler (fazilet, ayet, hadis…):
+   [{ baslik: "…", acik: false, arapca: "…", giris: "…", anlam: "…", maddeler: [["Kalın başlık:", "metin"], …], kaynak: "…" }]
+   acik: true ise bölüm açık başlar; maddelerde kalın başlık boş ("") olabilir. */
 var OKUMALAR = [
   {
     id: "salavat-fatih",
@@ -165,6 +168,42 @@ var OKUMALAR = [
     okunus: "Allâhümmec’al fî kalbî nûrâ ve fî basarî nûrâ, ve fî sem’î nûrâ ve ‘an yemînî nûrâ ve ‘an yesârî nûrâ ve fevkî nûrâ ve tahtî nûrâ ve emâmî nûrâ ve halfî nûrâ, vec’allî nûrâ.",
     anlam: "Allah’ım! Kalbime büyük bir nûr ver; gözüme bir nûr, kulağıma bir nûr ver; sağıma bir nûr, soluma bir nûr ver; üstüme bir nûr, altıma bir nûr ver; önüme bir nûr, arkama bir nûr ver; bana büyük bir nûr ihsân eyle!",
     kaynak: "Buhârî, Deavât, 9; Müslim, Müsâfirîn, 181",
+    hedef: 1
+  },
+  {
+    id: "istigfar",
+    ad: "İstiğfar",
+    giris: "Gün boyunca dilden düşürülmeyecek kısa zikir. Her söyleyişte sayaca dokunabilirsin.",
+    arapca: "أَسْتَغْفِرُ اللّٰهَ",
+    okunus: "Estağfirullah.",
+    anlam: "Allah’tan bağışlanma dilerim.",
+    kaynak: "",
+    buton: "Estağfirullah (+1)",
+    ek: [
+      {
+        baslik: "Ayet: Enfâl suresi, 33",
+        acik: true,
+        arapca: "وَمَا كَانَ اللّٰهُ مُعَذِّبَهُمْ وَهُمْ يَسْتَغْفِرُونَ",
+        anlam: "Onlar bağışlanma dilerken Allah onlara azap edecek değildir.",
+        kaynak: "Enfâl, 8/33"
+      },
+      {
+        baslik: "Hadis",
+        acik: true,
+        arapca: "مَنْ لَزِمَ الِاسْتِغْفَارَ جَعَلَ اللّٰهُ لَهُ مِنْ كُلِّ ضِيقٍ مَخْرَجًا وَمِنْ كُلِّ هَمٍّ فَرَجًا وَرَزَقَهُ مِنْ حَيْثُ لَا يَحْتَسِبُ",
+        anlam: "İstiğfara devam edene Allah her darlıktan bir çıkış yolu, her sıkıntıdan bir ferahlık verir ve onu hiç beklemediği yerden rızıklandırır.",
+        kaynak: "Ebû Dâvûd, Vitr, 26; İbn Mâce, Edeb, 57"
+      },
+      {
+        baslik: "Videodaki konuşmanın özü",
+        maddeler: [
+          ["", "İnsanların çoğu istiğfarın neler kazandırdığının farkında değildir."],
+          ["", "Eşle, evle, işle ilgili ya da işlenen günahlar yüzünden kapıda bekleyen bir sıkıntı olabilir; istiğfar onu geri çevirir."],
+          ["", "Gün boyunca “Estağfirullah” demek basit bir ameldir ama insanı nice zarardan korur."],
+          ["", "Dil, istiğfardan hiç düşmesin."]
+        ]
+      }
+    ],
     hedef: 1
   }
 ];
@@ -206,7 +245,6 @@ function ciz(){
     return '<a class="cip' + (t ? " tamam" : "") + '" href="#' + o.id + '">' + (t ? "✓ " : "") + esc(o.ad) + "</a>";
   }).join("");
 
-  var acik = [].map.call(document.querySelectorAll("details.ek[open]"), function(d){ return d.dataset.ek; });
   document.getElementById("liste").innerHTML = OKUMALAR.map(function(o){
     var n = sayi(bugun, o.id), t = n >= (o.hedef || 1), s = seri(o);
     var gunler = "";
@@ -224,21 +262,27 @@ function ciz(){
       + (o.anlam ? '<div class="bolum"><span class="etiket">Anlamı</span><div class="anlam">' + esc(o.anlam) + "</div></div>" : "")
       + (o.kaynak ? '<p class="kaynak">(' + esc(o.kaynak) + ")</p>" : "")
       + (o.ek || []).map(function(e, ei){
-          return '<details class="ek" data-ek="' + o.id + "-" + ei + '"><summary>' + esc(e.baslik) + "</summary><div class=\"ek-govde\">"
+          var key = o.id + "-" + ei, acikMi = (key in ekDurum) ? ekDurum[key] : !!e.acik;
+          return '<details class="ek" data-ek="' + key + '"' + (acikMi ? " open" : "") + '><summary>' + esc(e.baslik) + "</summary><div class=\"ek-govde\">"
+            + (e.arapca ? '<div class="arapca kucuk" lang="ar" dir="rtl">' + esc(e.arapca) + "</div>" : "")
             + (e.giris ? "<p>" + esc(e.giris) + "</p>" : "")
-            + (e.maddeler && e.maddeler.length ? "<ul>" + e.maddeler.map(function(m){ return "<li><b>" + esc(m[0]) + "</b> " + esc(m[1]) + "</li>"; }).join("") + "</ul>" : "")
+            + (e.anlam ? "<p>" + esc(e.anlam) + "</p>" : "")
+            + (e.maddeler && e.maddeler.length ? "<ul>" + e.maddeler.map(function(m){ return "<li>" + (m[0] ? "<b>" + esc(m[0]) + "</b> " : "") + esc(m[1]) + "</li>"; }).join("") + "</ul>" : "")
+            + (e.kaynak ? '<p class="kaynak" style="margin:0">(' + esc(e.kaynak) + ")</p>" : "")
             + "</div></details>";
         }).join("")
       + '<div class="takip">'
-      + '<button type="button" class="okudum" data-okudum="' + o.id + '">' + (n ? "Bir kez daha okudum" : "Okudum ✓") + "</button>"
+      + '<button type="button" class="okudum" data-okudum="' + o.id + '">' + esc(o.buton || (n ? "Bir kez daha okudum" : "Okudum ✓")) + "</button>"
       + '<span class="sayac">Bugün <b>' + n + "</b> kez" + ((o.hedef || 1) > 1 ? " / hedef " + o.hedef : "") + "</span>"
       + (n ? '<button type="button" class="geri" data-geri="' + o.id + '">geri al</button>' : "")
       + '<div class="seri">' + (s ? s + " gündür aralıksız okunuyor" : "Seri henüz başlamadı") + "</div>"
       + '<div class="gunler" aria-label="Son 7 gün">' + gunler + "</div>"
       + "</div></div></article>";
   }).join("");
-  acik.forEach(function(k){ var d = document.querySelector('details.ek[data-ek="' + k + '"]'); if (d) d.open = true; });
 }
+/* açılır bölümlerin açık/kapalı hâli yeniden çizimde korunur (yalnız bu ziyaret boyunca) */
+var ekDurum = {};
+document.addEventListener("toggle", function(e){ var d = e.target; if (d && d.matches && d.matches("details.ek")) ekDurum[d.dataset.ek] = d.open; }, true);
 
 document.addEventListener("click", function(e){
   var b = e.target.closest("[data-okudum],[data-geri],[data-katla]");
