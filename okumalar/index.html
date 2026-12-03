@@ -77,6 +77,15 @@
   .okunus { font-weight: 600; }
   .anlam { }
   .kaynak { color: var(--soluk); font-size: .85em; margin: -4px 0 12px; }
+  .ek { border: 1px solid var(--cizgi); border-radius: 12px; margin: 0 0 12px; background: var(--bg); }
+  .ek summary { cursor: pointer; padding: 10px 12px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 8px; }
+  .ek summary::-webkit-details-marker { display: none; }
+  .ek summary::after { content: "▾"; color: var(--soluk); transition: transform .2s; }
+  .ek[open] summary::after { transform: rotate(180deg); }
+  .ek-govde { padding: 0 12px 10px; }
+  .ek-govde p { margin: 0 0 6px; }
+  .ek-govde ul { margin: 0; padding-left: 18px; }
+  .ek-govde li { margin: 6px 0; }
   .takip { border-top: 1px dashed var(--cizgi); padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
   .okudum {
     flex: 1 1 180px; min-height: 52px; border: none; border-radius: 12px; background: var(--vurgu); color: var(--vurgu-yazi);
@@ -123,7 +132,9 @@
 /* ============ OKUMALAR ============
    Yeni yazı eklemek için diziye bir nesne ekle:
    { id: "benzersiz-ad", ad: "Başlık", giris: "", arapca: "…", okunus: "…", anlam: "…", kaynak: "", hedef: 1 }
-   hedef: günde kaç kez okununca "tamam" sayılacağı. */
+   hedef: günde kaç kez okununca "tamam" sayılacağı.
+   ek (isteğe bağlı): kartın içinde kapalı duran açılır bölümler (fazilet vb.):
+   [{ baslik: "…", giris: "…", maddeler: [["Kalın başlık:", "metin"], …] }] */
 var OKUMALAR = [
   {
     id: "salavat-fatih",
@@ -133,6 +144,17 @@ var OKUMALAR = [
     okunus: "Allahümme salli alâ seyyidinâ Muhammedin, el-Fâtihi limâ uğlika, ve’l-hâtimi limâ sebeka, nâsıri’l-hakkı bi’l-hakkı, ve’l-hâdî ilâ sırâtike’l-müstekîmi, ve alâ âlihî hakka kadrihî ve mikdârihî’l-azîm.",
     anlam: "Allah’ım! Efendimiz Muhammed’e salât eyle. O, kapalı olanı açan, kendisinden önce gelenlerin sonuncusu, hakkı hak ile destekleyen ve Senin dosdoğru yoluna hidayet edendir. Salât, O’nun âline de, yüce makamına ve büyük derecesine lâyık olacak şekilde olsun.",
     kaynak: "",
+    ek: [{
+      baslik: "Salâtü'l-Fâtih'in Faziletleri ve Sırları",
+      giris: "Mağrib sâdâtından bazılarının naklettiğine göre, bu salavat Allâh-u Te'âlâ tarafından bir sahife ile Muhammed el-Bekrî (Kuddise Sirruhû) hazretlerine indirilmiştir. Bu eşsiz duanın faziletleri şunlardır:",
+      maddeler: [
+        ["Cehennemden Kurtuluş Müjdesi:", "Rasûlüllâh (Sallallâhu Aleyhi ve Sellem)'in mana âlemindeki beyanı vechile, ömründe bir kere dahi bu salâtı okuyan kişi cehenneme girmez (Cehenneme girmesi mukadder olana nasip edilmez)."],
+        ["Hatim Sevabı:", "Bu salâtın sadece bir defa okunması, altı kere Kur’ân-ı Kerîm’in hatmine denktir."],
+        ["Milyonlarca Salavata Bedel:", "Bir rivayete göre on bin, başka bir rivayete göre ise altı yüz bin salât okumaya eşdeğerdir (muâdildir)."],
+        ["Günahlardan Arınma (Tevbe):", "Bu salâta kırk gün boyunca devam eden kişiye, Allâh-u Te'âlâ bütün günahlardan tevbe nasip eder."],
+        ["Peygamber Efendimiz (s.a.v.) ile Görüşme:", "Her kim bu sîğayı perşembe, cuma veya pazartesi gecesi bin defa okursa, Rasûlüllâh (Sallallâhu Aleyhi ve Sellem) ile uyanık halde buluşur."]
+      ]
+    }],
     hedef: 1
   },
   {
@@ -184,6 +206,7 @@ function ciz(){
     return '<a class="cip' + (t ? " tamam" : "") + '" href="#' + o.id + '">' + (t ? "✓ " : "") + esc(o.ad) + "</a>";
   }).join("");
 
+  var acik = [].map.call(document.querySelectorAll("details.ek[open]"), function(d){ return d.dataset.ek; });
   document.getElementById("liste").innerHTML = OKUMALAR.map(function(o){
     var n = sayi(bugun, o.id), t = n >= (o.hedef || 1), s = seri(o);
     var gunler = "";
@@ -200,6 +223,12 @@ function ciz(){
       + (o.okunus ? '<div class="bolum"><span class="etiket">Okunuşu</span><div class="okunus">' + esc(o.okunus) + "</div></div>" : "")
       + (o.anlam ? '<div class="bolum"><span class="etiket">Anlamı</span><div class="anlam">' + esc(o.anlam) + "</div></div>" : "")
       + (o.kaynak ? '<p class="kaynak">(' + esc(o.kaynak) + ")</p>" : "")
+      + (o.ek || []).map(function(e, ei){
+          return '<details class="ek" data-ek="' + o.id + "-" + ei + '"><summary>' + esc(e.baslik) + "</summary><div class=\"ek-govde\">"
+            + (e.giris ? "<p>" + esc(e.giris) + "</p>" : "")
+            + (e.maddeler && e.maddeler.length ? "<ul>" + e.maddeler.map(function(m){ return "<li><b>" + esc(m[0]) + "</b> " + esc(m[1]) + "</li>"; }).join("") + "</ul>" : "")
+            + "</div></details>";
+        }).join("")
       + '<div class="takip">'
       + '<button type="button" class="okudum" data-okudum="' + o.id + '">' + (n ? "Bir kez daha okudum" : "Okudum ✓") + "</button>"
       + '<span class="sayac">Bugün <b>' + n + "</b> kez" + ((o.hedef || 1) > 1 ? " / hedef " + o.hedef : "") + "</span>"
@@ -208,6 +237,7 @@ function ciz(){
       + '<div class="gunler" aria-label="Son 7 gün">' + gunler + "</div>"
       + "</div></div></article>";
   }).join("");
+  acik.forEach(function(k){ var d = document.querySelector('details.ek[data-ek="' + k + '"]'); if (d) d.open = true; });
 }
 
 document.addEventListener("click", function(e){
